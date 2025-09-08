@@ -3,15 +3,12 @@ name: Build
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
+on: push
 
 jobs:
   build64:
     name: Build 64-bit kernels
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     outputs:
       artifact-path: ${{ steps.upload64.outputs.artifact-path }}
       git_info: ${{ steps.gitinfo.outputs.git_info }}
@@ -20,7 +17,8 @@ jobs:
 
       - name: Compute Git Info for Artifact Name
         id: gitinfo
-        run: echo "::set-output name=git_info::$(date +%Y-%m-%d)-$(git rev-parse --short HEAD)"
+        run: echo "::set-output name=git_info::$(date +%Y-%m-%d)-$(git rev-parse
+          --short HEAD)"
 
       - name: Get specific commits of git submodules
         run: sh -ex ./submod.sh
@@ -97,19 +95,21 @@ jobs:
         id: upload64
         uses: actions/upload-artifact@v4
         with:
-          name: MiniDexed_${{ github.run_number }}_${{ steps.gitinfo.outputs.git_info }}_64bit
+          name: MiniDexed_${{ github.run_number }}_${{ 
+            steps.gitinfo.outputs.git_info }}_64bit
           path: sdcard/*
 
   build32:
     name: Build 32-bit kernels
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     outputs:
       artifact-path: ${{ steps.upload32.outputs.artifact-path }}
     steps:
       - uses: actions/checkout@v2
 
       - name: Compute Git Info for Artifact Name
-        run: echo "GIT_INFO=$(date +%Y-%m-%d)-$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+        run: echo "GIT_INFO=$(date +%Y-%m-%d)-$(git rev-parse --short HEAD)" >> 
+          $GITHUB_ENV
 
       - name: Get specific commits of git submodules
         run: sh -ex ./submod.sh
@@ -151,8 +151,8 @@ jobs:
 
   combine:
     name: Combine Artifacts
-    runs-on: ubuntu-22.04
-    needs: [ build64, build32 ]
+    runs-on: puzl-ubuntu-22.04
+    needs: [build64, build32]
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v4
